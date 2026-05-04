@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Search, Sparkles, TrendingUp, Boxes, ShieldCheck, Github, Zap } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -42,8 +43,8 @@ const Index = () => {
             <a href="#featured" className="transition-smooth hover:text-foreground">Featured</a>
             <a href="#security" className="transition-smooth hover:text-foreground">Security</a>
           </nav>
-          <Button variant="outline" size="sm" className="gap-2">
-            <Github className="h-4 w-4" /> Submit Server
+          <Button variant="outline" size="sm" className="gap-2" asChild>
+            <Link to="/submit"><Github className="h-4 w-4" /> Submit Server</Link>
           </Button>
         </div>
       </header>
