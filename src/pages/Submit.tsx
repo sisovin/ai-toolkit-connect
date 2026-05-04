@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Captcha } from "@/components/Captcha";
 import {
   PERMISSIONS,
   SANDBOX_OPTIONS,
@@ -37,6 +38,9 @@ const Submit = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState("");
+  const [captchaValid, setCaptchaValid] = useState(false);
+  const [captchaError, setCaptchaError] = useState<string | undefined>();
 
   const form = useForm<SubmissionInput>({
     resolver: zodResolver(submissionSchema),
@@ -54,6 +58,11 @@ const Submit = () => {
   });
 
   const onSubmit = (values: SubmissionInput) => {
+    if (!captchaValid) {
+      setCaptchaError("Please solve the CAPTCHA correctly");
+      return;
+    }
+    setCaptchaError(undefined);
     setSubmitting(true);
     try {
       saveSubmission(values);
@@ -329,13 +338,26 @@ const Submit = () => {
                 )}
               />
 
-              <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
+              <div className="space-y-2 border-t border-border pt-6">
+                <label className="text-sm font-medium">Verify you're human</label>
+                <Captcha
+                  value={captchaValue}
+                  onChange={(v) => {
+                    setCaptchaValue(v);
+                    if (captchaError) setCaptchaError(undefined);
+                  }}
+                  onValidChange={setCaptchaValid}
+                  error={captchaError}
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3">
                 <Button type="button" variant="ghost" onClick={() => form.reset()}>
                   Reset
                 </Button>
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !captchaValid}
                   className="bg-gradient-primary text-primary-foreground hover:opacity-90"
                 >
                   {submitting ? "Submitting..." : "Submit for review"}
